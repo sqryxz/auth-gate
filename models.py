@@ -1,7 +1,7 @@
 """Pydantic models for Authorization Gate MCP Server."""
 
 from typing import Literal, Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 from pydantic import BaseModel, Field
 
 
@@ -50,8 +50,8 @@ class WalletGitHubMapping(BaseModel):
     github_username: str
     status: MappingStatus = "unverified"
     verified_at: Optional[datetime] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     note: Optional[str] = None
 
 
@@ -63,7 +63,7 @@ class SybilScoreRecord(BaseModel):
     risk_band: SybilRiskBand
     confidence: float = 0.85  # 0.0-1.0
     status: SybilScoreStatus = "fresh"
-    assessed_at: datetime = Field(default_factory=datetime.utcnow)
+    assessed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     expires_at: Optional[datetime] = None
     provider: str = "internal"
 
@@ -80,7 +80,7 @@ class AuthorizationResponse(BaseModel):
     sybil_risk_band: Optional[SybilRiskBand] = None
     confidence: Optional[float] = None
     message: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     allowlist_override: bool = False
     details: Optional[dict] = None
 

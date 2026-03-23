@@ -6,7 +6,7 @@ import asyncio
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException
@@ -111,7 +111,7 @@ app = FastAPI(title="Authorization Gate MCP Server")
 @app.get("/health")
 async def health_check():
     """Health check endpoint."""
-    return {"status": "healthy", "service": "auth-gate", "timestamp": datetime.utcnow().isoformat()}
+    return {"status": "healthy", "service": "auth-gate", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 @app.post("/evaluate")

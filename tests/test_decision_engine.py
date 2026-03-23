@@ -1,6 +1,6 @@
 """Tests for all 9 decision paths in the authorization engine."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import pytest
@@ -147,8 +147,8 @@ class TestPathD_BypassLevel:
             github_username="alice-dev",
             status="active",
             authorization_level="admin",
-            added_at=datetime.utcnow() - timedelta(days=30),
-            expires_at=datetime.utcnow() - timedelta(days=1),  # expired
+            added_at=datetime.now(timezone.utc) - timedelta(days=30),
+            expires_at=datetime.now(timezone.utc) - timedelta(days=1),  # expired
             added_by="founder",
         ))
         result = evaluate_authorization(

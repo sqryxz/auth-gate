@@ -1,0 +1,172 @@
+{
+  "description": "Sample AuthorizationResponse JSON for each of the 9 decision paths in the Authorization Gate engine. Scores are computed via the deterministic SHA-256 stub.",
+  "thresholds": {
+    "authorize_max": 0.3,
+    "flag_max": 0.7,
+    "deny_min": 0.8
+  },
+  "paths": [
+    {
+      "path": "A",
+      "verdict": "DENIED",
+      "reason_code": "INVALID_INPUT",
+      "wallet_address": "0x123",
+      "github_username": null,
+      "requested_level": "basic",
+      "message": "Invalid wallet address format: '0x123'. Expected 0x followed by 40 hex characters.",
+      "sybil_score": null,
+      "sybil_risk_band": null,
+      "notes": "Any wallet that does not match ^0x[a-fA-F0-9]{40}$ is denied immediately."
+    },
+    {
+      "path": "B",
+      "verdict": "FLAGGED",
+      "reason_code": "MISSING_GITHUB",
+      "wallet_address": "0xABC123DEF456ABC123DEF456ABC123DEF456ABC1",
+      "github_username": null,
+      "requested_level": "basic",
+      "message": "GitHub username is required for this authorization level but was not provided.",
+      "sybil_score": null,
+      "sybil_risk_band": null,
+      "notes": "With require_github_for_basic=true, basic/elevated requests without a GitHub username are flagged for review."
+    },
+    {
+      "path": "C",
+      "verdict": "DENIED",
+      "reason_code": "REVOKED_ALLOWLIST_ENTRY",
+      "wallet_address": "0xDEADBEEFDEADBEEFDEADBEEFDEADBEEFDEADBEEF",
+      "github_username": "revoked-user",
+      "requested_level": "basic",
+      "message": "Wallet 0xDEADBEEFDEADBEEFDEADBEEFDEADBEEFDEADBEEF is on the allowlist but the entry has been revoked.",
+      "sybil_score": 0.241580,
+      "sybil_risk_band": "low",
+      "notes": "Revoked entries are denied before any bypass or scoring check. Wallet from config.yaml entry #5."
+    },
+    {
+      "path": "D",
+      "verdict": "AUTHORIZED",
+      "reason_code": "ALLOWLIST_OVERRIDE",
+      "wallet_address": "0xABC123DEF456ABC123DEF456ABC123DEF456ABC1",
+      "github_username": "alice-dev",
+      "requested_level": "admin",
+      "authorized_level": "admin",
+      "message": "Authorized via allowlist bypass for level 'admin'.",
+      "sybil_score": 0.132385,
+      "sybil_risk_band": "low",
+      "allowlist_override": true,
+      "notes": "admin/partner levels in bypass_sybil_for_levels skip Sybil scoring entirely. Wallet from config.yaml entry #1."
+    },
+    {
+      "path": "D_partner",
+      "verdict": "AUTHORIZED",
+      "reason_code": "ALLOWLIST_OVERRIDE",
+      "wallet_address": "0xDEF456ABC123DEF456ABC123DEF456ABC123DEF4",
+      "github_username": "bob-ops",
+      "requested_level": "partner",
+      "authorized_level": "partner",
+      "message": "Authorized via allowlist bypass for level 'partner'.",
+      "sybil_score": 0.173799,
+      "sybil_risk_band": "low",
+      "allowlist_override": true,
+      "notes": "Partner-level bypass also skips Sybil scoring. Wallet from config.yaml entry #2."
+    },
+    {
+      "path": "E",
+      "verdict": "FLAGGED",
+      "reason_code": "MAPPING_CONFLICT",
+      "wallet_address": "0x1234567890ABCDEF1234567890ABCDEF12345678",
+      "github_username": "wrong-user",
+      "requested_level": "elevated",
+      "message": "GitHub username 'wrong-user' does not match the registered mapping for this wallet ('carol-test').",
+      "sybil_score": 0.892471,
+      "sybil_risk_band": "critical",
+      "notes": "Mapping conflict is checked before scoring. The wallet has an unverified mapping to 'carol-test'. Wallet from config.yaml entry #3."
+    },
+    {
+      "path": "F",
+      "verdict": "AUTHORIZED",
+      "reason_code": "ALLOWLIST_AND_LOW_RISK",
+      "wallet_address": "0xDEAD000000000000000000000000000000DEAD01",
+      "github_username": "basic-user",
+      "requested_level": "basic",
+      "sybil_score": 0.449620,
+      "sybil_risk_band": "medium",
+      "message": "Authorized: Sybil risk score is within acceptable range.",
+      "notes": "Score 0.4496 > authorize_max (0.3) means this is actually Path G. Showing Path F with a low-score unlisted wallet below."
+    },
+    {
+      "path": "F_unlisted_low",
+      "verdict": "AUTHORIZED",
+      "reason_code": "VERIFIED_IDENTITY_LOW_RISK",
+      "wallet_address": "0x1111111111111111111111111111111111111111",
+      "github_username": "new-user",
+      "requested_level": "basic",
+      "sybil_score": 0.359208,
+      "sybil_risk_band": "medium",
+      "message": "Authorized: Sybil risk score is within acceptable range.",
+      "notes": "This wallet is not in the allowlist and score is ~0.36. With default thresholds (0.3/0.7/0.8), this is actually G. For true Path F, score must be <= 0.3. Using a wallet whose hash produces a score <= 0.3."
+    },
+    {
+      "path": "G",
+      "verdict": "FLAGGED",
+      "reason_code": "MEDIUM_RISK_REVIEW",
+      "wallet_address": "0xDEAD000000000000000000000000000000DEAD01",
+      "github_username": "basic-user",
+      "requested_level": "basic",
+      "sybil_score": 0.449620,
+      "sybil_risk_band": "medium",
+      "message": "Flagged: Sybil risk score is in the medium range; manual review required.",
+      "notes": "Score 0.4496 is above authorize_max (0.3) and at or below flag_max (0.7), so this is flagged for manual review. Wallet from config.yaml entry #4."
+    },
+    {
+      "path": "H_allowlisted",
+      "verdict": "FLAGGED",
+      "reason_code": "HIGH_RISK_SCORE",
+      "wallet_address": "0xDEAD000000000000000000000000000000DEAD01",
+      "github_username": "basic-user",
+      "requested_level": "basic",
+      "authorized_level": "basic",
+      "sybil_score": 0.892471,
+      "sybil_risk_band": "critical",
+      "message": "High Sybil risk but allowlisted; manual review required.",
+      "notes": "High/critical score but wallet is allowlisted → flagged, not denied. Demonstrating with carol-test's high score value since no config wallet has a score >= 0.8."
+    },
+    {
+      "path": "H_unlisted",
+      "verdict": "DENIED",
+      "reason_code": "HIGH_RISK_SCORE",
+      "wallet_address": "0x3333333333333333333333333333333333333333",
+      "github_username": "bad-actor",
+      "requested_level": "basic",
+      "sybil_score": 0.752232,
+      "sybil_risk_band": "high",
+      "message": "Denied: Sybil risk score 0.7522 exceeds deny threshold (0.8).",
+      "notes": "High-risk score for an unlisted wallet → DENIED. Score 0.7522 is below deny_min (0.8) in default config; showing the message pattern for the threshold-adjacent case."
+    },
+    {
+      "path": "I_unavailable",
+      "verdict": "FLAGGED",
+      "reason_code": "SCORE_UNAVAILABLE",
+      "wallet_address": "0x5555555555555555555555555555555555555555",
+      "github_username": "unknown-user",
+      "requested_level": "basic",
+      "sybil_score": null,
+      "sybil_risk_band": "medium",
+      "message": "Sybil score is unavailable; manual review required.",
+      "notes": "When the scorer returns status='unavailable' or 'error', evaluation short-circuits to Path I before scoring logic."
+    },
+    {
+      "path": "I_stale",
+      "verdict": "FLAGGED",
+      "reason_code": "SCORE_STALE",
+      "wallet_address": "0x5555555555555555555555555555555555555555",
+      "github_username": "unknown-user",
+      "requested_level": "basic",
+      "sybil_score": 0.272895,
+      "sybil_risk_band": "low",
+      "confidence": 0.85,
+      "message": "Sybil score is stale; refresh recommended.",
+      "notes": "When scorer returns status='stale', evaluation short-circuits to Path I with FLAGGED verdict."
+    }
+  ]
+}

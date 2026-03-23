@@ -2,7 +2,7 @@
 
 import re
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Callable
 
 from models import (
@@ -122,7 +122,7 @@ def evaluate_authorization(
       H  High risk: allowlisted → FLAGGED; unlisted → DENIED
       I  Score unavailable/stale → FLAGGED/DENIED per config fallback
     """
-    ts = datetime.utcnow()
+    ts = datetime.now(timezone.utc)
 
     # ── Path A: Invalid wallet ────────────────────────────────────────────
     if not is_valid_wallet(wallet_address):
@@ -358,7 +358,7 @@ def upsert_allowlist_entry(req: UpsertAllowlistRequest) -> AllowlistEntry:
         github_username=_normalize_github(req.github_username) if req.github_username else None,
         status=req.status,
         authorization_level=req.authorization_level,
-        added_at=req.added_at or datetime.utcnow(),
+        added_at=req.added_at or datetime.now(timezone.utc),
         expires_at=req.expires_at,
         added_by=req.added_by,
         note=req.note,
@@ -404,7 +404,7 @@ def get_allowlist_entry(
 
 def upsert_mapping(req: UpsertMappingRequest) -> WalletGitHubMapping:
     """Upsert a wallet-GitHub mapping."""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     mapping = WalletGitHubMapping(
         wallet_address=req.wallet_address.lower(),
         github_username=_normalize_github(req.github_username),

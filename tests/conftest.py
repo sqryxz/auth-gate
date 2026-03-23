@@ -1,6 +1,6 @@
 """Shared pytest fixtures for Authorization Gate tests."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -82,7 +82,7 @@ def seed_all_entries(
     unverified_mapping_wallet, basic_no_github_wallet
 ):
     """Seed all five pre-configured allowlist entries."""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
 
     upsert_allowlist_entry(UpsertAllowlistRequest(
         wallet_address=admin_wallet,
