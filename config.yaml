@@ -1,0 +1,84 @@
+# Authorization Gate Configuration
+
+version: "1.0"
+service_name: "auth-gate"
+
+thresholds:
+  authorize_max: 0.3   # Score <= this → AUTHORIZED (low risk)
+  flag_max: 0.7        # Score <= this → FLAGGED (medium risk)
+  deny_min: 0.8        # Score >= this → DENIED (high risk)
+
+sybil:
+  provider: "internal-stub"
+  confidence_threshold: 0.7
+  stale_threshold_hours: 24
+  bypass_sybil_for_levels:
+    - "admin"
+    - "partner"
+
+allowlist:
+  require_github_for_basic: true
+
+defaults:
+  authorization_level: "basic"
+
+metadata:
+  description: "PFT Ledger Authorization Gate — controls Task Node reward issuance"
+  contact: "pft-team@pftledger.io"
+
+# Pre-loaded allowlist entries (loaded by init scripts)
+# Stored separately in production; embedded here for demonstration
+allowlist_entries:
+  - wallet_address: "0xABC123DEF456ABC123DEF456ABC123DEF456ABC1"
+    github_username: "alice-dev"
+    status: "active"
+    authorization_level: "admin"
+    added_at: "2024-01-01T00:00:00Z"
+    added_by: "founder"
+    note: "Core team admin"
+
+  - wallet_address: "0xDEF456ABC123DEF456ABC123DEF456ABC123DEF4"
+    github_username: "bob-ops"
+    status: "active"
+    authorization_level: "partner"
+    added_at: "2024-01-15T00:00:00Z"
+    added_by: "founder"
+    note: "Operations partner"
+
+  - wallet_address: "0x1234567890ABCDEF1234567890ABCDEF12345678"
+    github_username: "carol-test"
+    status: "active"
+    authorization_level: "elevated"
+    added_at: "2024-02-01T00:00:00Z"
+    added_by: "admin"
+    note: "Elevated access — mapping unverified"
+
+  - wallet_address: "0xDEAD000000000000000000000000000000DEAD01"
+    github_username: "basic-user"
+    status: "active"
+    authorization_level: "basic"
+    added_at: "2024-03-01T00:00:00Z"
+    added_by: "system"
+
+  - wallet_address: "0xDEADBEEFDEADBEEFDEADBEEFDEADBEEFDEADBEEF"
+    github_username: "revoked-user"
+    status: "revoked"
+    authorization_level: "basic"
+    added_at: "2024-01-10T00:00:00Z"
+    added_by: "admin"
+    note: "Revoked for policy violation"
+
+mappings:
+  - wallet_address: "0xABC123DEF456ABC123DEF456ABC123DEF456ABC1"
+    github_username: "alice-dev"
+    status: "verified"
+    verified_at: "2024-01-01T00:00:00Z"
+
+  - wallet_address: "0xDEF456ABC123DEF456ABC123DEF456ABC123DEF4"
+    github_username: "bob-ops"
+    status: "verified"
+    verified_at: "2024-01-15T00:00:00Z"
+
+  - wallet_address: "0x1234567890ABCDEF1234567890ABCDEF12345678"
+    github_username: "carol-test"
+    status: "unverified"
